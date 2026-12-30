@@ -1,0 +1,132 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data: https: http:; media-src app: https: http:; style-src 'self' 'unsafe-inline'">
+<title>Cevirio</title><link rel="stylesheet" href="style.css">
+<body>
+<!--sprite-->
+<nav class="rail" role="tablist" aria-orientation="vertical">
+  <button role="tab" data-tab="images" aria-selected="true">{{image}}<span>Resim</span></button>
+  <button role="tab" data-tab="video" aria-selected="false">{{download}}<span>İndir</span></button>
+  <button role="tab" data-tab="compress" aria-selected="false">{{shrink}}<span>Sıkıştır</span></button>
+  <button role="tab" data-tab="frames" aria-selected="false">{{film}}<span>Kareler</span></button>
+  <i></i>
+  <button role="tab" data-tab="ext" aria-selected="false">{{puzzle}}<span>Eklenti</span></button>
+</nav>
+
+<main id="images" class="tool three empty">
+  <header><h1>Resim çevir</h1><div class="acts"><button id="addFiles">{{plus}}Ekle</button><button id="addFolder">{{folder}}Klasör</button><button id="clear" class="quiet" hidden>Temizle</button></div></header>
+  <ul id="list" class="rows side"></ul>
+  <section id="stage" class="stage">
+    <div id="empty" class="drop"><div>{{image-plus}}<h2>Resimleri buraya bırak</h2><p class="muted">PNG, JPG veya WebP. Klasör de olur.</p><div class="acts"><button class="primary" data-click="addFiles">Dosya seç</button><button data-click="addFolder">Klasör seç</button></div></div></div>
+    <div id="compare" hidden>
+      <div class="view"><img id="before" alt="Orijinal" draggable="false"></div>
+      <div class="view" id="clip"><img id="after" alt="Sonuç" draggable="false"></div>
+      <div id="handle" role="slider" tabindex="0" aria-label="Karşılaştırma çizgisi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i>{{chevrons-left-right}}</i></div>
+      <span class="tag left" id="tagA"></span><span class="tag right" id="tagB"></span>
+      <div id="zoom"><button id="out" class="icon" aria-label="Uzaklaştır">{{minus}}</button><button id="fit" class="quiet">Sığdır</button><button id="in" class="icon" aria-label="Yakınlaştır">{{plus}}</button></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="opts">
+      <div class="field"><span>Biçim</span><x-seg id="format" value="webp" aria-label="Biçim"><button value="webp">WebP</button><button value="jpg">JPG</button><button value="png">PNG</button></x-seg></div>
+      <div class="field"><label class="split" for="q"><span>Kalite</span><output id="qv">75</output></label><input id="q" type="range" min="0" max="100" value="75"><div class="split hint"><span>Küçük dosya</span><span>İyi görüntü</span></div></div>
+      <label class="switch" id="llRow"><span>Kayıpsız<small>Piksel kaybı olmaz, dosya büyür</small></span><input id="lossless" type="checkbox"></label>
+      <label class="field"><span>En büyük kenar</span><select id="maxSide"><option value="0">Orijinal boyut</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
+      <p class="hint">Bu ayarlar sağ tık menüsünde de geçerli.</p>
+    </div>
+    <div class="go"><p id="summary" aria-live="polite"></p><button id="convert" class="primary big" disabled>Çevir</button></div>
+  </aside>
+</main>
+
+<main id="video" class="tool two" hidden>
+  <header><h1>Video indir</h1></header>
+  <section class="flow">
+    <form id="urlForm"><textarea id="url" rows="1" placeholder="Video bağlantısını yapıştır" aria-label="Video bağlantıları"></textarea><button class="primary" id="get">Getir</button></form>
+    <p id="vErr" class="error" role="alert"></p>
+    <div id="vEmpty" class="blank">{{link}}<h2>Bağlantı yapıştırarak başla</h2><p class="muted">YouTube, Instagram, TikTok ve daha fazlası. Toplu indirmek için her satıra bir bağlantı ya da bir oynatma listesi koy.</p></div>
+    <div id="batch" class="blank" hidden>{{list-video}}<h2 id="bTitle"></h2><p class="muted">Sağdan türü ve kaliteyi seç, hepsi sırayla insin.</p></div>
+    <article id="card" hidden>
+      <div id="media"><video id="player" controls hidden></video><img id="thumb" alt="" hidden></div>
+      <div><h2 id="vTitle"></h2><p id="vMeta" class="muted"></p></div>
+      <div id="cut">
+        <label class="switch"><span>Sadece bir bölümünü indir</span><input type="checkbox" id="cutOn"></label>
+        <div id="cutBox" hidden>
+          <div id="track"><div id="sel"></div><input type="range" id="r1" min="0" step="0.1" aria-label="Başlangıç"><input type="range" id="r2" min="0" step="0.1" aria-label="Bitiş"></div>
+          <div class="times">
+            <div class="field"><label for="t1">Başlangıç</label><div class="join"><input id="t1" class="time"><button id="m1" type="button" title="Oynatıcının durduğu anı al">Şu an</button></div></div>
+            <div class="field"><label for="t2">Bitiş</label><div class="join"><input id="t2" class="time"><button id="m2" type="button" title="Oynatıcının durduğu anı al">Şu an</button></div></div>
+            <button id="play" type="button">{{play}}Bölümü izle</button><span id="len" class="muted"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+    <ul id="jobs" class="rows"></ul>
+  </section>
+  <aside class="panel">
+    <div class="opts">
+      <div class="field"><span>Tür</span><x-seg id="type" value="mp4" aria-label="Tür"><button value="mp4">MP4 video</button><button value="mp3">MP3 ses</button></x-seg></div>
+      <label class="field" id="hRow"><span>Kalite</span><select id="height"></select></label>
+      <div class="field" id="kRow" hidden><span>Kalite</span><x-seg id="kbps" value="192" aria-label="Ses kalitesi"><button value="128">128</button><button value="192">192</button><button value="320">320 kbps</button></x-seg></div>
+      <div class="field"><span>Kayıt yeri</span><button id="dir" class="path"></button></div>
+      <div class="links"><button id="ig" class="quiet"></button><button id="upd" class="quiet">İndiriciyi güncelle</button></div>
+    </div>
+    <div class="go"><button id="dlGo" class="primary big" disabled>İndir</button></div>
+  </aside>
+</main>
+
+<main id="compress" class="tool two empty" hidden>
+  <header><h1>Video sıkıştır</h1><div class="acts"><button id="cFiles">{{plus}}Ekle</button><button id="cFolder">{{folder}}Klasör</button><button id="cClear" class="quiet" hidden>Temizle</button></div></header>
+  <section class="stage plain">
+    <div class="drop"><div>{{film}}<h2>Videoları buraya bırak</h2><p class="muted">MP4, MOV, MKV, AVI, WebM ve benzerleri.</p><div class="acts"><button class="primary" data-click="cFiles">Dosya seç</button><button data-click="cFolder">Klasör seç</button></div></div></div>
+    <ul id="cList" class="rows large"></ul>
+  </section>
+  <aside class="panel">
+    <div class="opts">
+      <div class="field"><span>Neye göre?</span><x-seg id="cMode" value="quality" aria-label="Sıkıştırma ölçütü"><button value="quality">Kalite</button><button value="size">Dosya boyutu</button></x-seg></div>
+      <div id="cByQ" class="field"><label class="split" for="cQ"><span>Kalite</span><output id="cQv"></output></label><input id="cQ" type="range" min="0" max="100" value="60"><p class="hint" id="cQh"></p></div>
+      <div id="cByS" class="field" hidden><label for="cMb">Her video en fazla</label><div class="unit"><input id="cMb" inputmode="decimal" value="10"><span>MB</span></div><div class="chips"><button data-mb="10">10</button><button data-mb="16">16</button><button data-mb="25">25</button><button data-mb="50">50</button><button data-mb="100">100</button></div></div>
+      <label class="field"><span>Çözünürlük</span><select id="cH"><option value="">Orijinal</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+      <p class="hint">Sonuç MP4 olarak orijinalin yanına kaydedilir. Orijinal silinmez.</p>
+    </div>
+    <div class="go"><p id="cSum" aria-live="polite"></p><button id="cGo" class="primary big" disabled>Sıkıştır</button></div>
+  </aside>
+</main>
+
+<main id="frames" class="tool three empty" hidden>
+  <header><h1>Videodan kare al</h1><div class="acts"><button id="fFiles">{{plus}}Ekle</button><button id="fFolder">{{folder}}Klasör</button><button id="fClear" class="quiet" hidden>Temizle</button></div></header>
+  <ul id="fList" class="rows side"></ul>
+  <section class="stage">
+    <div class="drop"><div>{{film}}<h2>Videoları buraya bırak</h2><p class="muted">Tek bir anı ya da bütün kareleri resim olarak kaydet.</p><div class="acts"><button class="primary" data-click="fFiles">Dosya seç</button><button data-click="fFolder">Klasör seç</button></div></div></div>
+    <div id="fPick" hidden>
+      <div class="screen"><video id="fPlayer" controls muted></video><p id="fNoPlay" hidden>Bu video burada oynatılamıyor ama kareleri alınabilir. İstediğin anı aşağıya yaz.</p></div>
+      <div class="bar"><button id="fPrev" class="icon" aria-label="Önceki kare" title="Önceki kare">{{chevron-left}}</button><input id="fTime" class="time" aria-label="An"><button id="fNext" class="icon" aria-label="Sonraki kare" title="Sonraki kare">{{chevron-right}}</button><p id="fOneNote" class="muted" aria-live="polite"></p><button id="fOne">{{camera}}Bu kareyi kaydet</button></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="opts">
+      <div class="field"><span>Biçim</span><x-seg id="fFormat" value="webp" aria-label="Biçim"><button value="webp">WebP</button><button value="jpg">JPG</button><button value="png">PNG</button></x-seg></div>
+      <div class="field"><label class="split" for="fQ"><span>Kalite</span><output id="fQv"></output></label><input id="fQ" type="range" min="0" max="100" value="85"></div>
+      <label class="field"><span>En büyük kenar</span><select id="fSide"><option value="0">Orijinal boyut</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option></select></label>
+      <hr>
+      <div class="field"><span>Toplu alırken</span><x-seg id="fMode" value="every" aria-label="Toplu alma biçimi"><button value="every">Aralıklı</button><button value="all">Bütün kareler</button></x-seg></div>
+      <label class="inline" id="fEveryRow">Her <input id="fEvery" class="time short" inputmode="decimal" value="1"> saniyede bir kare</label>
+      <label id="fClipRow" class="switch"><span>Sadece bir bölümünden</span><input type="checkbox" id="fClip"></label>
+      <div id="fClipBox" class="pair" hidden><label class="field"><span>Başlangıç</span><input id="fFrom" class="time"></label><label class="field"><span>Bitiş</span><input id="fTo" class="time"></label></div>
+    </div>
+    <div class="go"><p id="fSum" aria-live="polite"></p><p id="fEst" class="hint"></p><button id="fGo" class="primary big" disabled>Kareleri al</button></div>
+  </aside>
+</main>
+
+<main id="ext" class="tool one" hidden>
+  <header><h1>Chrome eklentisi</h1></header>
+  <section class="flow narrow">
+    <h2 class="lead">YouTube'da videonun altına "İndir" düğmesi ekler</h2>
+    <p class="muted">Tür, kalite ve bölümü sayfadan ayrılmadan seçersin. Diğer sitelerde sağ tıklayıp "Cevirio ile indir" diyebilirsin.</p>
+    <ol class="steps">
+      <li><div><b>Eklenti klasörünü oluştur</b><p id="extPath" class="muted" aria-live="polite">Belgeler klasörüne kaydedilir.</p></div><button id="extOpen" class="primary">Oluştur ve aç</button></li>
+      <li><div><b>Chrome'da eklentiler sayfasını aç</b><p class="muted">Adres çubuğuna <code>chrome://extensions</code> yaz.</p></div></li>
+      <li><div><b>Geliştirici modunu aç</b><p class="muted">Sayfanın sağ üst köşesindeki anahtar.</p></div></li>
+      <li><div><b>"Paketlenmemiş öğe yükle"ye bas</b><p class="muted">İlk adımda oluşan klasörü seç.</p></div></li>
+    </ol>
+  </section>
+</main>
+<script type="module" src="app.js"></script></body></html>
