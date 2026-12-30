@@ -41,7 +41,7 @@ npm run dist       # dist/Cevirio-Kurulum.exe oluştur (MinGW-w64 gcc gerekir)
 npm run smoke      # derlenmiş uygulamayla bir PNG'yi WebP'ye çevirip dener
 ```
 
-`v1.3.0` gibi bir etiket gönderildiğinde GitHub Actions kurulum dosyasını Windows'ta derler, dener ve Releases sayfasına ekler.
+Releases sayfasından `v1.3.0` gibi yeni bir sürüm yayınlandığında ya da böyle bir etiket gönderildiğinde GitHub Actions kurulum dosyasını Windows'ta derler, dener ve Releases sayfasına ekler.
 
 ```
 src/            Ana süreç: pencere, dosya işlemleri, video araçları

@@ -31,4 +31,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/Cevirio-Kurulum.exe --title "Cevirio $GITHUB_REF_NAME" --generate-notes
+        run: |
+          # The release already exists when it was published from the GitHub page.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Cevirio $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/Cevirio-Kurulum.exe --clobber
